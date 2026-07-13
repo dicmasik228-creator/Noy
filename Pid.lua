@@ -1,283 +1,241 @@
 -- ======================================================
--- SAI SCRIPT INJECTOR v4.0 (FULLY WORKING)
--- Исправлено: 100% рабочий код
+-- SAI MOBILE INJECTOR v5.0
+-- Только для телефона. Минимум кода, максимум работы.
 -- ======================================================
 
--- Очистка старых GUI (если есть)
+-- Удаляем старый GUI, если есть
 pcall(function()
-    local oldGui = game:GetService("CoreGui"):FindFirstChild("SAI_Injector")
-    if oldGui then oldGui:Destroy() end
+    game:GetService("CoreGui"):FindFirstChild("SAI_Mobile"):Destroy()
 end)
 
-local Players = game:GetService("Players")
-local Player = Players.LocalPlayer
-local CoreGui = game:GetService("CoreGui")
-local UserInputService = game:GetService("UserInputService")
-local RunService = game:GetService("RunService")
-local HttpService = game:GetService("HttpService")
+-- Ждём загрузки игрока
+repeat wait(0.1) until game:GetService("Players").LocalPlayer
 
--- Проверка существования игрока
-if not Player then
-    print("[SAI] Ошибка: игрок не найден. Перезапустите скрипт.")
-    return
-end
+local player = game:GetService("Players").LocalPlayer
+local mouse = player:GetMouse()
+local coreGui = game:GetService("CoreGui")
 
 -- ======================================================
--- СОЗДАНИЕ GUI
+-- ГЛАВНОЕ ОКНО (простое, без лишнего)
 -- ======================================================
-local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "SAI_Injector"
-ScreenGui.Parent = CoreGui
-ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-ScreenGui.ResetOnSpawn = false -- Чтобы не исчезал при респавне
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "SAI_Mobile"
+screenGui.Parent = coreGui
+screenGui.ResetOnSpawn = false
 
-local MainFrame = Instance.new("Frame")
-MainFrame.Name = "MainFrame"
-MainFrame.Parent = ScreenGui
-MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
-MainFrame.BackgroundTransparency = 0.1
-MainFrame.BorderColor3 = Color3.fromRGB(0, 120, 255)
-MainFrame.BorderSizePixel = 2
-MainFrame.Size = UDim2.new(0, 550, 0, 500)
-MainFrame.Position = UDim2.new(0.5, -275, 0.5, -250)
-MainFrame.Active = true
-MainFrame.Draggable = true
-MainFrame.Visible = true
+local frame = Instance.new("Frame")
+frame.Parent = screenGui
+frame.Size = UDim2.new(0.9, 0, 0.7, 0)
+frame.Position = UDim2.new(0.05, 0, 0.15, 0)
+frame.BackgroundColor3 = Color3.fromRGB(20, 20, 35)
+frame.BackgroundTransparency = 0.05
+frame.BorderColor3 = Color3.fromRGB(0, 150, 255)
+frame.BorderSizePixel = 3
+frame.Active = true
 
--- ======================================================
--- ЗАГОЛОВОК
--- ======================================================
-local TitleBar = Instance.new("Frame")
-TitleBar.Parent = MainFrame
-TitleBar.BackgroundColor3 = Color3.fromRGB(30, 30, 50)
-TitleBar.Size = UDim2.new(1, 0, 0, 35)
-TitleBar.Position = UDim2.new(0, 0, 0, 0)
+-- Заголовок
+local title = Instance.new("TextLabel")
+title.Parent = frame
+title.Size = UDim2.new(1, 0, 0, 50)
+title.Position = UDim2.new(0, 0, 0, 0)
+title.BackgroundColor3 = Color3.fromRGB(30, 30, 50)
+title.Text = "SAI INJECTOR (МОБ.)"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.TextSize = 22
+title.Font = Enum.Font.GothamBold
 
-local Title = Instance.new("TextLabel")
-Title.Parent = TitleBar
-Title.BackgroundTransparency = 1
-Title.Size = UDim2.new(1, -80, 1, 0)
-Title.Position = UDim2.new(0, 10, 0, 0)
-Title.Text = "SAI Injector v4.0"
-Title.TextColor3 = Color3.fromRGB(255, 255, 255)
-Title.TextSize = 18
-Title.TextXAlignment = Enum.TextXAlignment.Left
-Title.Font = Enum.Font.GothamBold
-
-local CloseBtn = Instance.new("TextButton")
-CloseBtn.Parent = TitleBar
-CloseBtn.BackgroundColor3 = Color3.fromRGB(200, 30, 30)
-CloseBtn.Size = UDim2.new(0, 30, 0, 30)
-CloseBtn.Position = UDim2.new(1, -35, 0, 2)
-CloseBtn.Text = "X"
-CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-CloseBtn.TextSize = 16
-CloseBtn.Font = Enum.Font.GothamBold
-
-local MinBtn = Instance.new("TextButton")
-MinBtn.Parent = TitleBar
-MinBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 80)
-MinBtn.Size = UDim2.new(0, 30, 0, 30)
-MinBtn.Position = UDim2.new(1, -70, 0, 2)
-MinBtn.Text = "_"
-MinBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-MinBtn.TextSize = 20
-MinBtn.Font = Enum.Font.GothamBold
+-- Кнопка закрытия (крестик)
+local closeBtn = Instance.new("TextButton")
+closeBtn.Parent = title
+closeBtn.Size = UDim2.new(0, 50, 1, 0)
+closeBtn.Position = UDim2.new(1, -50, 0, 0)
+closeBtn.BackgroundColor3 = Color3.fromRGB(200, 30, 30)
+closeBtn.Text = "✕"
+closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeBtn.TextSize = 24
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.MouseButton1Click:Connect(function()
+    screenGui:Destroy()
+end)
 
 -- ======================================================
 -- ПОЛЕ ДЛЯ СКРИПТА
 -- ======================================================
-local ScriptBox = Instance.new("TextBox")
-ScriptBox.Parent = MainFrame
-ScriptBox.BackgroundColor3 = Color3.fromRGB(10, 10, 20)
-ScriptBox.BorderColor3 = Color3.fromRGB(50, 50, 150)
-ScriptBox.BorderSizePixel = 1
-ScriptBox.Size = UDim2.new(0.95, 0, 0.5, 0)
-ScriptBox.Position = UDim2.new(0.025, 0, 0.1, 0)
-ScriptBox.TextColor3 = Color3.fromRGB(200, 200, 255)
-ScriptBox.TextSize = 14
-ScriptBox.Font = Enum.Font.SourceSans
-ScriptBox.Text = "-- Вставьте ваш Lua-скрипт сюда"
-ScriptBox.TextWrapped = true
-ScriptBox.TextXAlignment = Enum.TextXAlignment.Left
-ScriptBox.TextYAlignment = Enum.TextYAlignment.Top
-ScriptBox.ClearTextOnFocus = true
-ScriptBox.MultiLine = true
+local textBox = Instance.new("TextBox")
+textBox.Parent = frame
+textBox.Size = UDim2.new(0.95, 0, 0.5, 0)
+textBox.Position = UDim2.new(0.025, 0, 0.12, 0)
+textBox.BackgroundColor3 = Color3.fromRGB(5, 5, 20)
+textBox.BorderColor3 = Color3.fromRGB(50, 50, 150)
+textBox.BorderSizePixel = 2
+textBox.TextColor3 = Color3.fromRGB(200, 200, 255)
+textBox.TextSize = 18
+textBox.Font = Enum.Font.SourceSans
+textBox.Text = "-- Вставь сюда свой скрипт"
+textBox.TextWrapped = true
+textBox.TextXAlignment = Enum.TextXAlignment.Left
+textBox.TextYAlignment = Enum.TextYAlignment.Top
+textBox.ClearTextOnFocus = true
+textBox.MultiLine = true
 
 -- ======================================================
--- КНОПКИ
+-- КНОПКИ (крупные, для пальцев)
 -- ======================================================
-local function createButton(name, text, color, position, callback)
-    local btn = Instance.new("TextButton")
-    btn.Name = name
-    btn.Parent = MainFrame
-    btn.BackgroundColor3 = color
-    btn.BorderColor3 = color
-    btn.Size = UDim2.new(0.2, 0, 0.08, 0)
-    btn.Position = position
-    btn.Text = text
-    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    btn.TextSize = 16
-    btn.Font = Enum.Font.GothamBold
-    btn.MouseButton1Click:Connect(callback)
-    return btn
+
+-- Кнопка "Выполнить"
+local execBtn = Instance.new("TextButton")
+execBtn.Parent = frame
+execBtn.Size = UDim2.new(0.45, 0, 0.12, 0)
+execBtn.Position = UDim2.new(0.025, 0, 0.67, 0)
+execBtn.BackgroundColor3 = Color3.fromRGB(0, 180, 60)
+execBtn.BorderColor3 = Color3.fromRGB(0, 255, 100)
+execBtn.BorderSizePixel = 2
+execBtn.Text = "▶ ВЫПОЛНИТЬ"
+execBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+execBtn.TextSize = 20
+execBtn.Font = Enum.Font.GothamBold
+
+-- Кнопка "Очистить"
+local clearBtn = Instance.new("TextButton")
+clearBtn.Parent = frame
+clearBtn.Size = UDim2.new(0.2, 0, 0.12, 0)
+clearBtn.Position = UDim2.new(0.5, 0, 0.67, 0)
+clearBtn.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
+clearBtn.BorderColor3 = Color3.fromRGB(255, 80, 80)
+clearBtn.BorderSizePixel = 2
+clearBtn.Text = "ОЧИСТИТЬ"
+clearBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+clearBtn.TextSize = 18
+clearBtn.Font = Enum.Font.GothamBold
+
+-- Кнопка "Вставить" (если поддерживается)
+local pasteBtn = Instance.new("TextButton")
+pasteBtn.Parent = frame
+pasteBtn.Size = UDim2.new(0.25, 0, 0.12, 0)
+pasteBtn.Position = UDim2.new(0.72, 0, 0.67, 0)
+pasteBtn.BackgroundColor3 = Color3.fromRGB(50, 120, 220)
+pasteBtn.BorderColor3 = Color3.fromRGB(100, 180, 255)
+pasteBtn.BorderSizePixel = 2
+pasteBtn.Text = "ВСТАВИТЬ"
+pasteBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+pasteBtn.TextSize = 18
+pasteBtn.Font = Enum.Font.GothamBold
+
+-- Кнопка "Скрыть/Показать"
+local hideBtn = Instance.new("TextButton")
+hideBtn.Parent = frame
+hideBtn.Size = UDim2.new(0.3, 0, 0.1, 0)
+hideBtn.Position = UDim2.new(0.35, 0, 0.85, 0)
+hideBtn.BackgroundColor3 = Color3.fromRGB(200, 160, 0)
+hideBtn.BorderColor3 = Color3.fromRGB(255, 200, 50)
+hideBtn.BorderSizePixel = 2
+hideBtn.Text = "СВЕРНУТЬ"
+hideBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+hideBtn.TextSize = 20
+hideBtn.Font = Enum.Font.GothamBold
+
+-- ======================================================
+-- ЛОГ (вывод результатов)
+-- ======================================================
+local logBox = Instance.new("TextBox")
+logBox.Parent = frame
+logBox.Size = UDim2.new(0.95, 0, 0.18, 0)
+logBox.Position = UDim2.new(0.025, 0, 0.82, 0)
+logBox.BackgroundColor3 = Color3.fromRGB(5, 5, 15)
+logBox.BorderColor3 = Color3.fromRGB(30, 30, 80)
+logBox.BorderSizePixel = 1
+logBox.TextColor3 = Color3.fromRGB(0, 255, 0)
+logBox.TextSize = 14
+logBox.Font = Enum.Font.SourceSans
+logBox.Text = "[SAI] Готов. Вставь скрипт и нажми ВЫПОЛНИТЬ."
+logBox.TextWrapped = true
+logBox.TextXAlignment = Enum.TextXAlignment.Left
+logBox.TextYAlignment = Enum.TextYAlignment.Top
+logBox.ReadOnly = true
+logBox.ClearTextOnFocus = false
+
+-- ======================================================
+-- ЛОГИКА РАБОТЫ
+-- ======================================================
+
+-- Функция добавления в лог
+local function addLog(msg)
+    logBox.Text = logBox.Text .. "\n" .. msg
+    -- Оставляем только последние 20 строк
+    local lines = {}
+    for line in string.gmatch(logBox.Text, "[^\n]+") do
+        table.insert(lines, line)
+    end
+    if #lines > 20 then
+        table.remove(lines, 1)
+        logBox.Text = table.concat(lines, "\n")
+    end
 end
 
-local ExecuteBtn = createButton("ExecuteBtn", "▶ Выполнить", Color3.fromRGB(0, 150, 50), UDim2.new(0.025, 0, 0.65, 0), function()
-    local code = ScriptBox.Text
-    if code == "" or code == "-- Вставьте ваш Lua-скрипт сюда" then
-        LogBox.Text = LogBox.Text .. "\n[ERROR] Скрипт пустой!"
+-- Выполнение скрипта
+execBtn.MouseButton1Click:Connect(function()
+    local code = textBox.Text
+    if code == "" or code == "-- Вставь сюда свой скрипт" then
+        addLog("[ОШИБКА] Скрипт пустой!")
         return
     end
-    LogBox.Text = LogBox.Text .. "\n[SAI] Выполнение..."
+    
+    addLog("[SAI] Выполняю...")
+    
     local success, err = pcall(function()
-        local fn, compileErr = loadstring(code)
-        if not fn then
-            LogBox.Text = LogBox.Text .. "\n[ERROR] " .. tostring(compileErr)
+        local func, compileErr = loadstring(code)
+        if not func then
+            addLog("[ОШИБКА] " .. tostring(compileErr))
             return
         end
-        fn()
-        LogBox.Text = LogBox.Text .. "\n[SAI] ✅ Скрипт выполнен!"
+        func()
+        addLog("[SAI] ✅ Скрипт выполнен!")
     end)
+    
     if not success then
-        LogBox.Text = LogBox.Text .. "\n[ERROR] " .. tostring(err)
+        addLog("[ОШИБКА] " .. tostring(err))
     end
 end)
 
-local ClearBtn = createButton("ClearBtn", "Очистить", Color3.fromRGB(150, 50, 50), UDim2.new(0.25, 0, 0.65, 0), function()
-    ScriptBox.Text = ""
-    LogBox.Text = LogBox.Text .. "\n[SAI] Поле очищено"
+-- Очистка
+clearBtn.MouseButton1Click:Connect(function()
+    textBox.Text = ""
+    addLog("[SAI] Поле очищено")
 end)
 
-local PasteBtn = createButton("PasteBtn", "Вставить", Color3.fromRGB(50, 100, 200), UDim2.new(0.47, 0, 0.65, 0), function()
+-- Вставка из буфера (если доступно)
+pasteBtn.MouseButton1Click:Connect(function()
     local success, data = pcall(function()
         if getclipboard then
             return getclipboard()
         end
     end)
     if success and data and data ~= "" then
-        ScriptBox.Text = data
-        LogBox.Text = LogBox.Text .. "\n[SAI] ✅ Вставлено из буфера (" .. #data .. " симв.)"
+        textBox.Text = data
+        addLog("[SAI] ✅ Вставлено (" .. #data .. " симв.)")
     else
-        LogBox.Text = LogBox.Text .. "\n[SAI] ⚠️ Вставка недоступна"
+        addLog("[SAI] ⚠️ Вставка недоступна")
     end
 end)
 
-local ToggleBtn = createButton("ToggleBtn", "Скрыть", Color3.fromRGB(200, 150, 0), UDim2.new(0.69, 0, 0.65, 0), function()
-    MainFrame.Visible = not MainFrame.Visible
-    ToggleBtn.Text = MainFrame.Visible and "Скрыть" or "Показать"
-    LogBox.Text = LogBox.Text .. "\n[SAI] Меню " .. (MainFrame.Visible and "показано" or "скрыто")
-end)
-
--- ======================================================
--- ЛОГ
--- ======================================================
-local LogBox = Instance.new("TextBox")
-LogBox.Parent = MainFrame
-LogBox.BackgroundColor3 = Color3.fromRGB(5, 5, 15)
-LogBox.BorderColor3 = Color3.fromRGB(30, 30, 80)
-LogBox.BorderSizePixel = 1
-LogBox.Size = UDim2.new(0.95, 0, 0.2, 0)
-LogBox.Position = UDim2.new(0.025, 0, 0.77, 0)
-LogBox.TextColor3 = Color3.fromRGB(100, 255, 100)
-LogBox.TextSize = 12
-LogBox.Font = Enum.Font.SourceSans
-LogBox.Text = "[SAI] Готов к работе. Вставьте скрипт и нажмите 'Выполнить'."
-LogBox.TextWrapped = true
-LogBox.TextXAlignment = Enum.TextXAlignment.Left
-LogBox.TextYAlignment = Enum.TextYAlignment.Top
-LogBox.ReadOnly = true
-LogBox.ClearTextOnFocus = false
-
--- ======================================================
--- HOTKEYS
--- ======================================================
-UserInputService.InputBegan:Connect(function(input, gp)
-    if gp then return end
-    if input.KeyCode == Enum.KeyCode.F1 then
-        MainFrame.Visible = not MainFrame.Visible
-        ToggleBtn.Text = MainFrame.Visible and "Скрыть" or "Показать"
-        LogBox.Text = LogBox.Text .. "\n[SAI] F1: меню " .. (MainFrame.Visible and "показано" or "скрыто")
-    end
-    if input.KeyCode == Enum.KeyCode.Return and (UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.RightControl)) then
-        if MainFrame.Visible then
-            local code = ScriptBox.Text
-            if code ~= "" and code ~= "-- Вставьте ваш Lua-скрипт сюда" then
-                LogBox.Text = LogBox.Text .. "\n[SAI] Ctrl+Enter: выполняю..."
-                local success, err = pcall(function()
-                    local fn, ce = loadstring(code)
-                    if not fn then
-                        LogBox.Text = LogBox.Text .. "\n[ERROR] " .. tostring(ce)
-                        return
-                    end
-                    fn()
-                    LogBox.Text = LogBox.Text .. "\n[SAI] ✅ Выполнено!"
-                end)
-                if not success then
-                    LogBox.Text = LogBox.Text .. "\n[ERROR] " .. tostring(err)
-                end
-            end
-        end
-    end
-end)
-
--- ======================================================
--- ЗАКРЫТИЕ
--- ======================================================
-CloseBtn.MouseButton1Click:Connect(function()
-    ScreenGui:Destroy()
-    print("[SAI] Инжектор закрыт.")
-end)
-
-MinBtn.MouseButton1Click:Connect(function()
-    if MainFrame.Size.Y.Offset == 40 then
-        MainFrame.Size = UDim2.new(0, 550, 0, 500)
-        ScriptBox.Visible = true
-        ExecuteBtn.Visible = true
-        ClearBtn.Visible = true
-        PasteBtn.Visible = true
-        ToggleBtn.Visible = true
-        LogBox.Visible = true
-        Title.Text = "SAI Injector v4.0"
-        MinBtn.Text = "_"
-        MainFrame.Position = UDim2.new(0.5, -275, 0.5, -250)
-        LogBox.Text = LogBox.Text .. "\n[SAI] Окно развернуто"
-    else
-        MainFrame.Size = UDim2.new(0, 200, 0, 40)
-        ScriptBox.Visible = false
-        ExecuteBtn.Visible = false
-        ClearBtn.Visible = false
-        PasteBtn.Visible = false
-        ToggleBtn.Visible = false
-        LogBox.Visible = false
-        Title.Text = "SAI [свернуто]"
-        MinBtn.Text = "+"
-        MainFrame.Position = UDim2.new(0, 10, 0.9, -40)
-        print("[SAI] Окно свернуто")
-    end
-end)
-
--- ======================================================
--- АВТО-ОЧИСТКА ЛОГА (чтобы не переполнять)
--- ======================================================
-RunService.Heartbeat:Connect(function()
-    local lines = {}
-    for line in string.gmatch(LogBox.Text, "[^\n]+") do
-        table.insert(lines, line)
-    end
-    if #lines > 30 then
-        table.remove(lines, 1)
-        LogBox.Text = table.concat(lines, "\n")
+-- Скрыть/Показать
+local hidden = false
+hideBtn.MouseButton1Click:Connect(function()
+    hidden = not hidden
+    frame.Visible = not hidden
+    hideBtn.Text = hidden and "ПОКАЗАТЬ" or "СВЕРНУТЬ"
+    if not hidden then
+        addLog("[SAI] Меню показано")
     end
 end)
 
 -- ======================================================
 -- ПРИВЕТСТВИЕ
 -- ======================================================
-LogBox.Text = "[SAI] ✅ Инжектор загружен!\n" ..
-              "[SAI] ▶ Вставьте скрипт в поле\n" ..
-              "[SAI] ▶ Нажмите 'Выполнить' или Ctrl+Enter\n" ..
-              "[SAI] ▶ F1 - скрыть/показать\n" ..
-              "[SAI] ⚠️ Если скрипт не работает - проверьте синтаксис"
-
-print("[SAI] Инжектор v4.0 успешно загружен!")
+print("[SAI] Mobile Injector v5.0 загружен!")
+addLog("[SAI] ====================================")
+addLog("[SAI] ✅ МОБИЛЬНЫЙ ИНЖЕКТОР ЗАГРУЖЕН")
+addLog("[SAI] ▶ Вставь скрипт в поле")
+addLog("[SAI] ▶ Нажми 'ВЫПОЛНИТЬ' для запуска")
+addLog("[SAI] ▶ Кнопка 'СВЕРНУТЬ' - скрыть меню")
+addLog("[SAI] ====================================")
